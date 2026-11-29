@@ -1,11 +1,12 @@
 # Svuota la cache di jsDelivr quando cambia il catalogo e controlla che il CDN serva il file nuovo.
 # La pagina https://store.blindgroup.net/catalogo-rapido carica catalogo-app.js e catalogo.json da jsDelivr (@main).
+# Dal 29/11/2026 svuota anche descrizioni.json (descrizioni prodotto lette dallo store).
 # Installata da Claude il 21/10/2026 per la pubblicazione automatica del catalogo web; parte anche quando i file vengono caricati a mano.
 name: Aggiorna CDN jsDelivr
 on:
   push:
     branches: [main]
-    paths: ['catalogo.json', 'catalogo-app.js']
+    paths: ['catalogo.json', 'catalogo-app.js', 'descrizioni.json']
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -29,7 +30,7 @@ jobs:
           echo "Catalogo nel commit ${SHA:0:7}: v=$want"
           sleep 20
           for i in $(seq 1 12); do
-            for f in catalogo.json catalogo-app.js; do
+            for f in catalogo.json catalogo-app.js descrizioni.json; do
               if curl -fsS --retry 2 -o purge.json "https://purge.jsdelivr.net/gh/$REPO@main/$f"; then
                 echo "purge $f: $(head -c 160 purge.json)"
               else
