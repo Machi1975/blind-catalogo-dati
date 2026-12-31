@@ -1,4 +1,4 @@
-/* BLIND - catalogo store.blindgroup.net - v1.2 (it, en)
+/* BLIND - catalogo store.blindgroup.net - v1.2.1 (it, en)
    Caricato da una pagina GHL con:
    <div id="blind-catalogo"></div><script src="https://cdn.jsdelivr.net/gh/Machi1975/blind-catalogo-dati@main/catalogo-app.js"></script> */
 (function(){
@@ -422,7 +422,6 @@
         '<label for="f-web">'+t('Sito web')+'</label><input id="f-web" type="text" tabindex="-1" autocomplete="off" value=""></div>'+
         (WORKER_URL ? '<slot name="ts"></slot><span class="err" id="ts-box-e"></span>' : '')+
         '<p class="fine">'+t('I campi con * sono obbligatori. Useremo l\'email per inviarti la conferma della richiesta.')+(LANG==='it'?'':' '+t('IVA, dazi e trasporto fuori dall\'Italia sono indicati nell\'offerta, prima della conferma.'))+'</p></div>';
-      FORM_T0 = Date.now();
       mountTurnstile();
       dfoot.innerHTML = '<button type="button" class="primary" id="send">'+t('Invia richiesta d\'ordine')+'</button>'+
         '<button type="button" class="ghost" id="back">\u2039 '+t('Torna alle righe')+'</button>';
@@ -455,7 +454,6 @@
     if(c==='XX') return {it:'Altro Paese',en:'Other country',de:'Anderes Land',fr:'Autre pays'}[l];
     try{ return new Intl.DisplayNames([l],{type:'region'}).of(c); }catch(e){ return c; }
   }
-  var FORM_T0 = 0;
   function submitOrder(){
     function v(id){ return (ROOT.getElementById(id).value||'').trim(); }
     var ok = true;
@@ -468,8 +466,8 @@
     need('f-em', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('f-em')), t('Indica un indirizzo email valido.'));
     need('f-paese', v('f-paese')!=='', t('Indica il Paese.'));
     if(!ok) return;
-    /* anti-bot: campo trappola compilato o modulo inviato in meno di 3 secondi \u2192 non si invia nulla */
-    var isBot = v('f-web')!=='' || (Date.now()-FORM_T0) < 3000;
+    /* anti-bot: campo trappola compilato \u2192 non si invia nulla. Il limite dei 3 secondi e' stato tolto il 31/12/2026: scartava in silenzio anche clienti veri con i dati gia' compilati */
+    var isBot = v('f-web')!=='';
     if(isBot){  /* al bot si mostra un finto esito positivo, senza inviare nulla */
       $('dtitle').textContent = t('Richiesta inviata');
       dbody.innerHTML = '<div class="sim">'+t('Grazie, la richiesta \u00e8 stata ricevuta.')+'</div>';
